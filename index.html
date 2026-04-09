@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MemoryTrail v13</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <main class="phone-frame">
+      <section class="screen active" id="screen-home">
+        <div class="top-space"></div>
+        <div class="brand-block center">
+          <h1>MemoryTrail</h1>
+          <p>Der turen blir et minne</p>
+        </div>
+
+        <section class="hero-card">
+          <div class="scene large-scene">
+            <div class="sun"></div>
+            <div class="city city-a"></div>
+            <div class="city city-b"></div>
+            <div class="river"></div>
+            <div class="park"></div>
+            <div class="bench"></div>
+            <div class="playground">
+              <div class="roof"></div>
+              <div class="tower"></div>
+              <div class="slide"></div>
+              <div class="swing"></div>
+            </div>
+            <div class="pin heart-pin">❤</div>
+          </div>
+        </section>
+
+        <div class="button-stack">
+          <button class="primary-btn" data-go="editor">Lag minne</button>
+          <button class="secondary-btn" data-go="library">Mine turer</button>
+        </div>
+
+        <section class="countdown-wrap">
+          <h3>Neste store minne 🎉</h3>
+          <div class="countdown-card">
+            <span class="cake">🎂</span>
+            <div>
+              <strong>Bursdag Madeleine</strong>
+              <span id="countdownText">-- dager igjen</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="button-stack small-gap top-gap">
+          <button class="ghost-btn" data-go="player">Bruk delt tur</button>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-editor">
+        <header class="sub-header">
+          <button class="back-btn" data-go="home">←</button>
+          <div>
+            <h2>Lag tur</h2>
+            <p>Pin → hva skal skje → lagre</p>
+          </div>
+        </header>
+
+        <section class="editor-card compact">
+          <label>
+            <span>Tittel på turen</span>
+            <input id="trailTitle" type="text" placeholder="F.eks. Bursdagstur for Madeleine" />
+          </label>
+          <label>
+            <span>Beskrivelse</span>
+            <textarea id="trailDescription" rows="2" placeholder="Kort forklaring eller hyggelig intro"></textarea>
+          </label>
+        </section>
+
+        <section class="map-card">
+          <div class="map-head">
+            <div>
+              <strong>Kart</strong>
+              <p>Trykk i kartet for å legge til punkt</p>
+            </div>
+            <div class="map-head-actions">
+              <button class="tiny-btn" id="locateBtn">Min posisjon</button>
+              <button class="tiny-btn" id="clearDraftBtn">Nullstill</button>
+            </div>
+          </div>
+          <div id="editorMap" class="leaflet-map"></div>
+        </section>
+
+        <section class="editor-card">
+          <h3 id="editorStatusTitle">Ingen punkt valgt</h3>
+          <p id="editorStatusText">Trykk på kartet for å sette første pin.</p>
+
+          <div id="pointForm" class="editor-options disabled">
+            <label>
+              <span>Sted / navn</span>
+              <input id="pointTitle" type="text" placeholder="Lekeplassen ved vannet" />
+            </label>
+            <label>
+              <span>Hva skal skje?</span>
+              <select id="pointType">
+                <option value="text">Legg til tekst</option>
+                <option value="video">Lag video-hint</option>
+                <option value="photo">Bare bildebevis</option>
+              </select>
+            </label>
+            <label>
+              <span>Hint / instruksjon</span>
+              <textarea id="pointHint" rows="3" placeholder="Gå til husken og ta et bilde"></textarea>
+            </label>
+            <div class="two-col">
+              <label>
+                <span>Geo fence radius</span>
+                <input id="pointRadius" type="number" min="10" max="500" value="40" />
+              </label>
+              <label>
+                <span>Rekkefølge</span>
+                <input id="pointOrder" type="number" min="1" value="1" />
+              </label>
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="pointRequirePhoto" checked />
+              <span>Ta bilde for å låse opp neste punkt</span>
+            </label>
+            <div class="button-row">
+              <button class="secondary-btn half" id="cancelPointBtn" type="button">Avbryt</button>
+              <button class="primary-btn half" id="savePointBtn" type="button">Lagre punkt</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="points-list-card">
+          <div class="list-head">
+            <h3>Utkast</h3>
+            <span id="pointsCount">0 punkt</span>
+          </div>
+          <div id="pointsList" class="points-list empty-state">Ingen punkt lagret ennå.</div>
+          <div class="button-stack small-gap top-gap">
+            <button class="primary-btn" id="saveTrailBtn">Lagre tur</button>
+            <button class="secondary-btn" id="shareTrailBtn">Del tur</button>
+            <button class="ghost-btn" id="playDraftBtn">Prøv denne turen</button>
+          </div>
+        </section>
+      </section>
+
+      <section class="screen" id="screen-library">
+        <header class="sub-header">
+          <button class="back-btn" data-go="home">←</button>
+          <div>
+            <h2>Mine turer</h2>
+            <p>Lagre, åpne, del og test</p>
+          </div>
+        </header>
+
+        <section class="editor-card compact">
+          <label>
+            <span>Lim inn delt kode / lenke</span>
+            <textarea id="importField" rows="3" placeholder="Lim inn URL eller kodet data her"></textarea>
+          </label>
+          <button class="secondary-btn full" id="importTrailBtn">Importer delt tur</button>
+        </section>
+
+        <section class="points-list-card">
+          <div class="list-head">
+            <h3>Lagrede turer</h3>
+            <span id="savedCount">0 lagret</span>
+          </div>
+          <div id="savedTrails" class="saved-list empty-state">Ingen turer lagret ennå.</div>
+        </section>
+      </section>
+
+      <section class="screen" id="screen-player">
+        <header class="sub-header">
+          <button class="back-btn" data-go="home">←</button>
+          <div>
+            <h2>Bruk tur</h2>
+            <p>Gå til punktet og lås opp neste</p>
+          </div>
+        </header>
+
+        <section class="editor-card compact" id="playerSummaryCard">
+          <h3 id="playerTrailTitle">Ingen tur valgt</h3>
+          <p id="playerTrailDescription">Åpne en lagret tur eller importer en delt tur.</p>
+        </section>
+
+        <section class="map-card player-map-card">
+          <div class="map-head">
+            <div>
+              <strong>Live kart</strong>
+              <p id="playerMapHint">Når du er innenfor sonen, låses punktet opp</p>
+            </div>
+            <div class="map-head-actions">
+              <button class="tiny-btn" id="useMyPositionBtn">Min posisjon</button>
+              <button class="tiny-btn" id="simulateNearBtn">Simuler nærme</button>
+            </div>
+          </div>
+          <div id="playerMap" class="leaflet-map"></div>
+        </section>
+
+        <section class="editor-card">
+          <h3 id="playerPointTitle">Klar til å starte</h3>
+          <p id="playerPointHint">Velg en tur først.</p>
+          <div class="status-chip" id="distanceChip">Ingen aktiv tur</div>
+          <div class="button-stack small-gap top-gap">
+            <button class="primary-btn" id="unlockBtn">Sjekk om jeg er fremme</button>
+            <label class="upload-label" id="photoProofWrap">
+              <input type="file" id="photoProofInput" accept="image/*" />
+              <span>Ta / velg bildebevis</span>
+            </label>
+            <button class="secondary-btn" id="completePointBtn">Fullfør punkt</button>
+          </div>
+          <div id="photoProofStatus" class="helper-text">Ingen bildebevis valgt.</div>
+        </section>
+
+        <section class="points-list-card">
+          <div class="list-head">
+            <h3>Fremdrift</h3>
+            <span id="playerProgress">0 / 0</span>
+          </div>
+          <div id="playerProgressList" class="points-list empty-state">Ingen aktiv tur.</div>
+        </section>
+      </section>
+
+      <div class="toast" id="toast"></div>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="script.js"></script>
+</body>
+</html>
